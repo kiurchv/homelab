@@ -1,0 +1,21 @@
+image:
+  repository: fallenbagel/jellyseerr
+  tag: 1.4.1
+fullnameOverride: jellyseerr
+ingress:
+  main:
+    enabled: true
+    hosts:
+    - host: overseerr.local
+      paths:
+      - path: "/"
+        pathType: Prefix
+    - host: jellyseerr.local
+      paths:
+      - path: "/"
+        pathType: Prefix
+persistence:
+  config:
+    enabled: true
+    storageClass: "openebs-lvmpv"
+    size: 1Gi

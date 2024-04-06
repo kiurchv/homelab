@@ -1,0 +1,43 @@
+repositories:
+- name: openebs-lvmlocalpv
+  url: https://openebs.github.io/lvm-localpv
+- name: openebs-nfs
+  url: https://openebs.github.io/dynamic-nfs-provisioner
+
+releases:
+- name: openebs
+  namespace: openebs-system
+  chart: openebs-lvmlocalpv/lvm-localpv
+  values:
+  - lvmNode:
+      nodeSelector:
+        kubernetes.io/hostname: home
+    lvmController:
+      nodeSelector:
+        kubernetes.io/hostname: home
+    analytics:
+      enabled: false
+- name: openebs-nfs
+  namespace: openebs-system
+  chart: openebs-nfs/nfs-provisioner
+  needs:
+  - openebs
+  values:
+  - nfsStorageClass:
+      backendStorageClass: "openebs-lvmpv"
+
+# TODO: debug and fix, add matchLabelExpressions
+# - name: openebs-lvmpv
+#   namespace: openebs-system
+#   chart: k8s-as-helm/storageclass
+#   needs:
+#   - openebs
+#   values:
+#   - defaultClass: true
+#     annotations: []
+#     provisioner: local.csi.openebs.io
+#     allowVolumeExpansion: true
+#     reclaimPolicy: Retain
+#     parameters:
+#       storage: "lvm"
+#       volgroup: "cluster-storage"

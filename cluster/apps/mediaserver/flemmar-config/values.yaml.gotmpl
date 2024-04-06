@@ -1,0 +1,3 @@
+configmapData:
+  config.yml: |
+    {{ readFile "./config.yml" | nindent 4 }}

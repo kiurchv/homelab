@@ -1,0 +1,60 @@
+image:
+  repository: ghcr.io/onedr0p/bazarr
+  tag: "1.1.4"
+ingress:
+  main:
+    enabled: true
+    hosts:
+    - host: bazarr.local
+      paths:
+      - path: "/"
+        pathType: Prefix
+configmap:
+  config-tmpl:
+    enabled: true
+    data:
+      config.ini: |
+        {{ readFile "./config.ini" | nindent 8 }}
+initContainers:
+  envsubst:
+    image: zamnuts/envsubst:1.0.2
+    env:
+    - name: BAZARR__API_KEY
+      value: 919c88ee1d2158e0710bc2074c0fc900
+    - name: BAZARR__POSTGRES_USER
+      valueFrom:
+        secretKeyRef:
+          name: config-db-app
+          key: username
+    - name: BAZARR__POSTGRES_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: config-db-app
+          key: password
+    - name: BAZARR__POSTGRES_HOST
+      value: config-db-rw
+    - name: BAZARR__POSTGRES_PORT
+      value: "5432"
+    - name: BAZARR__POSTGRES_DB
+      value: bazarr
+    volumeMounts:
+    - name: config-tmpl
+      mountPath: /workdir
+    - name: config
+      mountPath: /processed
+persistence:
+  config-tmpl:
+    enabled: true
+    name: bazarr-config-tmpl
+    type: configMap
+  config:
+    enabled: true
+    type: emptyDir
+    mountPath: /config/config
+  media:
+    enabled: true
+    existingClaim: media-shared
+podSecurityContext:
+  runAsUser: 568
+  runAsGroup: 568
+  fsGroup: 568

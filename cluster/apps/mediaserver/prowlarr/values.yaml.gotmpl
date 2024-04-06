@@ -1,0 +1,33 @@
+image:
+  repository: ghcr.io/onedr0p/prowlarr-develop
+  tag: "1.2.2.2699"
+env:
+- name: TZ
+  value: UTC
+- name: PROWLARR__POSTGRES_USER
+  valueFrom:
+    secretKeyRef:
+      name: config-db-app
+      key: username
+- name: PROWLARR__POSTGRES_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: config-db-app
+      key: password
+- name: PROWLARR__POSTGRES_HOST
+  value: config-db-rw
+- name: PROWLARR__POSTGRES_MAIN_DB
+  value: prowlarr_main
+- name: PROWLARR__POSTGRES_LOG_DB
+  value: prowlarr_log
+ingress:
+  main:
+    enabled: true
+    hosts:
+    - host: prowlarr.local
+      paths:
+      - path: "/"
+        pathType: Prefix
+persistence:
+  config:
+    enabled: false

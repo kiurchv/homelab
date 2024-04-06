@@ -1,0 +1,22 @@
+{{- $addresses := .Values.addresses | required ".Values.addresses is required." -}}
+
+---
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+spec:
+  addresses:
+    {{- toYaml $addresses | nindent 4 }}
+  {{- with .Values.autoAssign }}
+  autoAssign: {{ . }}
+  {{- end }}
+  {{- with .Values.avoidBuggyIPs }}
+  avoidBuggyIPs:  {{ . }}
+  {{- end }}
+  {{- with .Values.serviceAllocation }}
+  serviceAllocation:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}

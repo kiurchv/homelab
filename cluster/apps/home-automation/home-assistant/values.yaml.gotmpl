@@ -1,0 +1,68 @@
+image:
+  tag: "2023.4.5"
+env:
+- name: TZ
+  value: UTC
+- name: RECORDER_DB_USERNAME
+  valueFrom:
+    secretKeyRef:
+      name: recorder-db-app
+      key: username
+- name: RECORDER_DB_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: recorder-db-app
+      key: password
+- name: RECORDER_DB_URL
+  value: postgresql://$(RECORDER_DB_USERNAME):$(RECORDER_DB_PASSWORD)@recorder-db-rw/app
+ingress:
+  main:
+    enabled: true
+    hosts:
+    - host: home-assistant.local
+      paths:
+      - path: "/"
+        pathType: Prefix
+configmap:
+  config-tmpl:
+    enabled: true
+    data:
+      configuration.yaml: |
+        {{ readFile "./configuration.yaml" | nindent 8 }}
+      automations.yaml: |
+        {{ readFile "./automations.yaml" | nindent 8 }}
+      scripts.yaml: |
+        {{ readFile "./scripts.yaml" | nindent 8 }}
+      scenes.yaml: |
+        {{ readFile "./scenes.yaml" | nindent 8 }}
+initContainers:
+  envsubst:
+    image: zamnuts/envsubst:1.0.2
+    volumeMounts:
+    - name: config-tmpl
+      mountPath: /workdir
+    - name: config
+      mountPath: /processed
+persistence:
+  config-tmpl:
+    enabled: true
+    name: home-assistant-config-tmpl
+    type: configMap
+  config:
+    enabled: true
+    storageClass: "openebs-lvmpv"
+    size: 5Gi
+  skyconnect:
+    enabled: true
+    type: hostPath
+    hostPath: /dev/ttyUSB0
+    mountPath: /dev/ttyUSB0
+  raspbee:
+    enabled: true
+    type: hostPath
+    hostPath: /dev/ttyAMA0
+    mountPath: /dev/ttyAMA0
+hostNetwork: true
+dnsPolicy: ClusterFirstWithHostNet
+securityContext:
+  privileged: true

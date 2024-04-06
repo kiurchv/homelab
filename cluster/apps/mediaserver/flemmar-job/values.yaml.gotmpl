@@ -1,0 +1,15 @@
+containers:
+  flemmar:
+    image: pierremesure/flemmarr:latest
+    extraSettings:
+      imagePullPolicy: IfNotPresent
+    volumeMounts:
+      config:
+        mountPath: /config
+volumes:
+  config:
+    configMap:
+      name: flemmar-config
+restartPolicy: Never
+activeDeadlineSeconds: 900
+ttlSecondsAfterFinished: 10

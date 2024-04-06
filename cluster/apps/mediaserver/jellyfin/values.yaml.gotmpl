@@ -1,0 +1,21 @@
+image:
+  tag: "10.8.9"
+env:
+- name: JELLYFIN_PublishedServerUrl
+  value: jellyfin.local
+ingress:
+  main:
+    enabled: true
+    hosts:
+    - host: jellyfin.local
+      paths:
+      - path: "/"
+        pathType: Prefix
+persistence:
+  config:
+    enabled: true
+    storageClass: "openebs-lvmpv"
+    size: 5Gi
+  media:
+    enabled: true
+    existingClaim: media-shared

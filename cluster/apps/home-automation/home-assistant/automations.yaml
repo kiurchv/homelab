@@ -1,0 +1,46 @@
+- id: '1'
+  alias: Controller - Kitchen Lightstrip Switch
+  description: ""
+  use_blueprint:
+    path: kanflo/ikea_e1743.yaml
+    input:
+      integration: ZHA
+      controller_device: a49fd5a63b33b6da58e2bc15c195a032
+      helper_last_controller_event: input_text.kitchen_lights_switch_last_controller_event
+      helper_debounce_delay: 300
+      button_up_double_press: true
+      button_down_double_press: true
+- id: '2'
+  alias: Controller - Living Room Lightstrip Remote
+  description: ""
+  use_blueprint:
+    path: milothomas/ikea_e1524_e1810.yaml
+    input:
+      integration: ZHA
+      controller_device: 4be936bfd9c14ad3556cf11f842d0074
+      helper_last_controller_event: input_text.living_room_lightstrip_remote_last_controller_event
+- id: '3'
+  alias: Hook - Kitchen Lightstrip
+  description: ""
+  use_blueprint:
+    path: EPMatt/light.yaml
+    input:
+      light: light.tz3210_3lbtuxgp_ts0505b_light
+      controller_device: a49fd5a63b33b6da58e2bc15c195a032
+      controller_model: IKEA E1743 TRÅDFRI On/Off Switch & Dimmer
+      light_color_mode: Color Temperature
+      brightness_steps_short: 30
+      brightness_steps_long: 30
+      # max_brightness: 230
+- id: '4'
+  alias: Hook - Living Room Lightstrip
+  description: ""
+  use_blueprint:
+    path: EPMatt/light.yaml
+    input:
+      controller_device: 4be936bfd9c14ad3556cf11f842d0074
+      controller_model: IKEA E1524/E1810 TRÅDFRI Wireless 5-Button Remote
+      light: light.tz3000_jtmhndw2_ts0505b_light
+      light_color_mode: Hue - Saturation
+      brightness_steps_short: 30
+      brightness_steps_long: 30

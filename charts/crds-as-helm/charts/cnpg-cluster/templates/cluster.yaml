@@ -1,0 +1,25 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+spec:
+  imageName: {{ .Values.imageName }}
+  instances: {{ .Values.instances }}
+  {{- with .Values.postgresql }}
+  postgresql:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.bootstrap }}
+  bootstrap:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.superuserSecret }}
+  superuserSecret:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  enableSuperuserAccess: {{ .Values.enableSuperuserAccess }}
+  primaryUpdateStrategy: {{ .Values.primaryUpdateStrategy }}
+  storage:
+    {{- toYaml .Values.storage | nindent 4 }}

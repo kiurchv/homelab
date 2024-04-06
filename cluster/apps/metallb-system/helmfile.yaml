@@ -1,0 +1,20 @@
+repositories:
+- name: metallb
+  url: https://metallb.github.io/metallb
+
+releases:
+- name: metallb
+  namespace: metallb-system
+  chart: metallb/metallb
+- name: cluster-pool
+  namespace: metallb-system
+  chart: ../../../charts/crds-as-helm/charts/metallb-ipaddresspool
+  values:
+  - addresses:
+    - 192.168.5.0/24
+- name: cluster-advertisement
+  namespace: metallb-system
+  chart: ../../../charts/crds-as-helm/charts/metallb-l2advertisement
+  values:
+  - ipAddressPools:
+    - cluster-pool

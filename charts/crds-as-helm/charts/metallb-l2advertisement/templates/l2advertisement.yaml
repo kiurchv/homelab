@@ -1,0 +1,23 @@
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+spec:
+  {{- with .Values.ipAddressPools }}
+  ipAddressPools:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.ipAddressPoolSelectors }}
+  ipAddressPoolSelectors:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.nodeSelectors }}
+  nodeSelectors:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.interfaces }}
+  interfaces:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}

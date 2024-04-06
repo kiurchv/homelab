@@ -1,0 +1,48 @@
+image:
+  repository: ghcr.io/onedr0p/radarr
+  tag: "4.3.2.6857"
+env:
+- name: TZ
+  value: UTC
+- name: RADARR__API_KEY
+  value: wU9HkNDgbiR3t03N40D7nY2gZn6NC8EB
+- name: RADARR__POSTGRES_USER
+  valueFrom:
+    secretKeyRef:
+      name: config-db-app
+      key: username
+- name: RADARR__POSTGRES_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: config-db-app
+      key: password
+- name: RADARR__POSTGRES_HOST
+  value: config-db-rw
+- name: RADARR__POSTGRES_MAIN_DB
+  value: radarr_main
+- name: RADARR__POSTGRES_LOG_DB
+  value: radarr_log
+ingress:
+  main:
+    enabled: true
+    hosts:
+    - host: radarr.local
+      paths:
+      - path: "/"
+        pathType: Prefix
+persistence:
+  # config:
+  #   enabled: true
+  #   storageClass: "openebs-lvmpv"
+  #   size: 5Gi
+  media:
+    enabled: true
+    existingClaim: media-shared
+  # media-imports:
+  #   enabled: true
+  #   existingClaim: media-imports
+  #   mountPath: /media/imports
+podSecurityContext:
+  runAsUser: 568
+  runAsGroup: 568
+  fsGroup: 568

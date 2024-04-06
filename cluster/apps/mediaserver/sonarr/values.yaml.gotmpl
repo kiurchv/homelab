@@ -1,0 +1,48 @@
+image:
+  repository: ghcr.io/onedr0p/sonarr-develop
+  tag: "4.0.0.388"
+env:
+- name: TZ
+  value: UTC
+- name: SONARR__API_KEY
+  value: vK7I7BEdySqjmktpDyXsmQ7NxV4RNZqN
+- name: SONARR__POSTGRES_USER
+  valueFrom:
+    secretKeyRef:
+      name: config-db-app
+      key: username
+- name: SONARR__POSTGRES_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: config-db-app
+      key: password
+- name: SONARR__POSTGRES_HOST
+  value: config-db-rw
+- name: SONARR__POSTGRES_MAIN_DB
+  value: sonarr_main
+- name: SONARR__POSTGRES_LOG_DB
+  value: sonarr_log
+ingress:
+  main:
+    enabled: true
+    hosts:
+    - host: sonarr.local
+      paths:
+      - path: "/"
+        pathType: Prefix
+persistence:
+  config:
+    enabled: true
+    storageClass: "openebs-lvmpv"
+    size: 5Gi
+  media:
+    enabled: true
+    existingClaim: media-shared
+  # media-imports:
+  #   enabled: true
+  #   existingClaim: media-imports
+  #   mountPath: /media/imports
+podSecurityContext:
+  runAsUser: 568
+  runAsGroup: 568
+  fsGroup: 568

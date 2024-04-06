@@ -1,0 +1,124 @@
+releases:
+- name: media-shared
+  namespace: mediaserver
+  chart: k8s-as-helm/pvc
+  # needs:
+  # - openebs/openebs-lvmpv
+  values:
+  - accessModes:
+    - ReadWriteOnce
+    storageClassName: openebs-lvmpv
+    size: 2T
+
+# - name: media-imports
+#   namespace: mediaserver
+#   chart: k8s-as-helm/pvc
+#   values:
+#   - size: 30Gi
+#   - accessModes:
+#     - ReadWriteMany
+#     storageClassName: openebs-kernel-nfs
+#   - accessModes:
+#     - ReadWriteOnce
+#     storageClassName: openebs-lvmpv
+#     volumeName: pvc-3f1f73de-086a-4c63-ac4c-4e21fb97dfab
+
+- name: config-db
+  namespace: mediaserver
+  chart: ../../../charts/crds-as-helm/charts/cnpg-cluster
+  values:
+  - imageName: ghcr.io/cloudnative-pg/postgresql:14.7
+    instances: 1
+    bootstrap:
+      initdb:
+        database: default
+        owner: app
+        postInitSQL:
+        - CREATE DATABASE sonarr_main OWNER app
+        - CREATE DATABASE sonarr_log OWNER app
+        - CREATE DATABASE radarr_main OWNER app
+        - CREATE DATABASE radarr_log OWNER app
+        - CREATE DATABASE prowlarr_main OWNER app
+        - CREATE DATABASE prowlarr_log OWNER app
+        # - CREATE DATABASE bazarr OWNER app
+    storage:
+      storageClass: openebs-lvmpv
+      size: 5Gi
+
+- name: qbittorrent
+  namespace: mediaserver
+  chart: k8s-at-home/qbittorrent
+  needs:
+  - media-shared
+  values:
+  - qbittorrent/values.yaml.gotmpl
+
+- name: radarr
+  namespace: mediaserver
+  chart: k8s-at-home/radarr
+  needs:
+  - config-db
+  - media-shared
+  - qbittorrent
+  values:
+  - radarr/values.yaml.gotmpl
+
+- name: sonarr
+  namespace: mediaserver
+  chart: k8s-at-home/sonarr
+  needs:
+  - media-shared
+  - qbittorrent
+  values:
+  - sonarr/values.yaml.gotmpl
+
+- name: bazarr
+  namespace: mediaserver
+  chart: k8s-at-home/bazarr
+  needs:
+  - radarr
+  - sonarr
+  values:
+  - bazarr/values.yaml.gotmpl
+
+- name: prowlarr
+  namespace: mediaserver
+  chart: k8s-at-home/prowlarr
+  needs:
+  - config-db
+  - radarr
+  - sonarr
+  values:
+  - prowlarr/values.yaml.gotmpl
+
+- name: flemmar-config
+  namespace: mediaserver
+  chart: k8s-as-helm/configmap
+  values:
+  - flemmar-config/values.yaml.gotmpl
+
+- name: flemmar-job
+  namespace: mediaserver
+  chart: k8s-as-helm/job
+  needs:
+  - flemmar-config
+  - sonarr
+  - radarr
+  - prowlarr
+  values:
+  - flemmar-job/values.yaml.gotmpl
+
+- name: jellyseerr
+  namespace: mediaserver
+  chart: k8s-at-home/overseerr
+  values:
+  - jellyseerr/values.yaml.gotmpl
+
+- name: jellyfin
+  namespace: mediaserver
+  chart: k8s-at-home/jellyfin
+  needs:
+  - radarr
+  - sonarr
+  values:
+  - jellyfin/values.yaml.gotmpl

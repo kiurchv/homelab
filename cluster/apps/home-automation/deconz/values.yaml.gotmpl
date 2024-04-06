@@ -1,0 +1,26 @@
+image:
+  tag: 2.21.00
+env:
+  TZ: UTC
+  DECONZ_DEVICE: /dev/ttyAMA0
+  DECONZ_VNC_MODE: "0"
+ingress:
+  main:
+    enabled: true
+    hosts:
+    - host: deconz.local
+      paths:
+      - path: "/"
+        pathType: Prefix
+persistence:
+  config:
+    enabled: true
+    storageClass: "openebs-lvmpv"
+    size: 1Gi
+  raspbee:
+    enabled: true
+    type: hostPath
+    hostPath: /dev/ttyAMA0
+    mountPath: /dev/ttyAMA0
+securityContext:
+  privileged: true

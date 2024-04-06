@@ -1,0 +1,36 @@
+image:
+  repository: ghcr.io/onedr0p/qbittorrent
+  tag: "4.5.1"
+env:
+- name: QBT_BitTorrent__Session__DefaultSavePath
+  value: /media/downloads
+- name: QBT_BitTorrent__Session__TempPath
+  value: /media/downloads/temp
+- name: QBT_BitTorrent__Session__QueueingSystemEnabled
+  value: "true"
+- name: QBT_BitTorrent__Session__MaxActiveDownloads
+  value: "5"
+- name: QBT_BitTorrent__Session__MaxActiveUploads
+  value: "10"
+- name: QBT_BitTorrent__Session__MaxActiveTorrents
+  value: "15"
+- name: QBT_Preferences__WebUI__AuthSubnetWhitelistEnabled
+  value: "true"
+- name: QBT_Preferences__WebUI__AuthSubnetWhitelist
+  value: 10.42.0.0/16
+ingress:
+  main:
+    enabled: true
+    hosts:
+    - host: qbittorrent.local
+      paths:
+      - path: "/"
+        pathType: Prefix
+persistence:
+  media:
+    enabled: true
+    existingClaim: media-shared
+podSecurityContext:
+  runAsUser: 568
+  runAsGroup: 568
+  fsGroup: 568
