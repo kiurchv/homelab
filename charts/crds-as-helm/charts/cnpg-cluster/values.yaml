@@ -18,3 +18,5 @@ storage:
   size: 1Gi
   # resizeInUseVolumes: true
   # pvcTemplate: {}
+
+# monitoring: {}

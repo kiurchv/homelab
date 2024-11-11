@@ -14,3 +14,24 @@ releases:
           kubernetesIngress:
             publishedService:
               enabled: true
+      - metrics:
+          prometheus:
+            disableAPICheck: true
+            serviceMonitor:
+              interval: 30s
+              honorLabels: true
+
+  - name: traefik-grafanadashboard
+    namespace: traefik-system
+    chart: ../../../charts/crds-as-helm/charts/grafana-operator-grafanadashboard
+    needs:
+      - traefik
+    disableValidationOnInstall: true
+    values:
+      - instanceSelector:
+          matchLabels:
+            dashboards: "grafana"
+        allowCrossNamespaceImport: true
+      - folder: traefik
+      - grafanaCom:
+          id: 17347

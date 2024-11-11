@@ -36,3 +36,17 @@ releases:
       - ipAddressPools:
           - cluster-pool
 
+  # - name: metallb-grafanadashboard
+  #   namespace: metallb-system
+  #   chart: ../../../charts/crds-as-helm/charts/grafana-operator-grafanadashboard
+  #   needs:
+  #     - metallb
+  #   disableValidationOnInstall: true
+  #   values:
+  #     - instanceSelector:
+  #         matchLabels:
+  #           dashboards: "grafana"
+  #       allowCrossNamespaceImport: true
+  #     - folder: metallb
+  #     - grafanaCom:
+  #         id: 20162

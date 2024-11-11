@@ -23,3 +23,7 @@ spec:
   primaryUpdateStrategy: {{ .Values.primaryUpdateStrategy }}
   storage:
     {{- toYaml .Values.storage | nindent 4 }}
+  {{- with .Values.monitoring }}
+  monitoring:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}

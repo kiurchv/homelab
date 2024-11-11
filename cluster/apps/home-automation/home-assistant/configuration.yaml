@@ -25,6 +25,10 @@ homeassistant:
 # logger:
 #   default: debug
 
+prometheus:
+  namespace: home_assistant
+  requires_auth: false
+
 recorder:
   db_url: !env_var RECORDER_DB_URL
   purge_keep_days: 30

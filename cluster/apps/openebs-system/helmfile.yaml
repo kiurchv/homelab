@@ -3,6 +3,8 @@ repositories:
     url: https://openebs.github.io/lvm-localpv
   - name: openebs-nfs
     url: https://openebs.github.io/dynamic-nfs-provisioner
+  - name: openebs-monitoring
+    url: https://openebs.github.io/monitoring/
 
 releases:
   - name: openebs
@@ -25,6 +27,31 @@ releases:
     values:
       - nfsStorageClass:
           backendStorageClass: "openebs-lvmpv"
+  - name: openebs-monitoring
+    namespace: openebs-system
+    chart: openebs-monitoring/openebs-monitoring
+    needs:
+      - openebs
+    values:
+      - kube-prometheus-stack:
+          install: false
+      - openebsMonitoringAddon:
+          cStor:
+            enabled: false
+          jiva:
+            enabled: false
+          lvmLocalPV:
+            enabled: true
+          deviceLocalPV:
+            enabled: false
+          ndm:
+            enabled: false
+          npd:
+            enabled: false
+          localPV:
+            enabled: false
+          zfsLocalPV:
+            enabled: false
 
   # TODO: debug and fix, add matchLabelExpressions
   # - name: openebs-lvmpv
