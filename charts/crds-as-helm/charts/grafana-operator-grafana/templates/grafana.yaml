@@ -1,0 +1,54 @@
+apiVersion: grafana.integreatly.org/v1beta1
+kind: Grafana
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+    {{- toYaml .Values.labels | nindent 4 }}
+spec:
+  {{- with .Values.client }}
+  client:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.config }}
+  config:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.deployment }}
+  deployment:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.external }}
+  external:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.ingress }}
+  ingress:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.jsonnet }}
+  jsonnet: {{ . }}
+  {{- end }}
+  {{- with .Values.persistentVolumeClaim }}
+  persistentVolumeClaim:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.preferences }}
+  preferences:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.route }}
+  route:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.service }}
+  service:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.serviceAccount }}
+  serviceAccount:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.version }}
+  version: {{ . }}
+  {{- end }}

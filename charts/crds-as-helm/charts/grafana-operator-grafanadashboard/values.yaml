@@ -1,0 +1,34 @@
+nameOverride: ""
+fullnameOverride: ""
+# selects Grafana instances for import
+instanceSelector: {}
+# allow to import this resources from an operator in a different namespace
+# allowCrossNamespaceImport: false
+# dashboard from configmap
+# configMapRef: {}
+# Cache duration for dashboards fetched from URLs
+# contentCacheDuration: ""
+# maps required data sources to existing ones
+# datasources: []
+# environments variables from secrets or config maps
+# envFrom: []
+# environments variables as a map
+# envs: []
+# folder assignment for dashboard
+# folder: ""
+# grafana.com/dashboards
+# grafanaCom: {}
+# GzipJson the dashboard's JSON compressed with Gzip. Base64-encoded when in YAML.
+# gzipJson: ""
+# dashboard json
+# json: ""
+# Jsonnet
+# jsonnet: ""
+# Jsonnet project build
+# jsonnetLib: {}
+# plugins
+# plugins: []
+# how often the dashboard is refreshed, defaults to 5m if not set
+# resyncPeriod: "5m"
+# dashboard url
+# url: ""

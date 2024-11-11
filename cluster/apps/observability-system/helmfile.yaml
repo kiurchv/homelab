@@ -1,0 +1,96 @@
+repositories:
+  - name: ghcr
+    url: ghcr.io
+    oci: true
+  - name: grafana
+    url: https://grafana.github.io/helm-charts
+  - name: prometheus-community
+    url: https://prometheus-community.github.io/helm-charts
+
+releases:
+  - name: grafana-operator
+    namespace: observability-system
+    chart: ghcr/grafana/helm-charts/grafana-operator
+    version: v5.8.1
+
+  - name: grafana
+    namespace: observability-system
+    chart: ../../../charts/crds-as-helm/charts/grafana-operator-grafana
+    needs:
+      - grafana-operator
+      - grafana-provisioning
+      - grafana-sidecar-clusterrolebinding
+      - kube-prometheus-stack
+      # - loki-stack
+    disableValidationOnInstall: true
+    values:
+      - grafana/values.yaml.gotmpl
+
+  - name: grafana-provisioning
+    namespace: observability-system
+    chart: k8s-as-helm/configmap
+    values:
+      - configmapData:
+          dashboards.yaml: |
+            {{- readFile "./grafana/provisioning-dashboards.yaml" | nindent 12 }}
+          plugins.yaml: |
+            {{- readFile "./grafana/provisioning-plugins.yaml" | nindent 12 }}
+
+  - name: grafana-sidecar-clusterrole
+    namespace: observability-system
+    chart: k8s-as-helm/clusterrole
+    values:
+      - nameOverride: grafana-sidecar
+      - rules:
+          - apiGroups: [""]
+            resources: ["configmaps"]
+            verbs: ["get", "watch", "list"]
+
+  - name: grafana-sidecar-clusterrolebinding
+    namespace: observability-system
+    chart: k8s-as-helm/clusterrolebinding
+    needs:
+      - grafana-sidecar-clusterrole
+    values:
+      - roleRef:
+          kind: ClusterRole
+          name: grafana-sidecar
+          apiGroup: rbac.authorization.k8s.io
+      - subjects:
+          - kind: ServiceAccount
+            name: grafana-sa
+            namespace: observability-system
+
+  - name: kube-prometheus-stack
+    namespace: observability-system
+    chart: prometheus-community/kube-prometheus-stack
+    disableValidationOnInstall: true
+    values:
+      - kube-prometheus-stack/values.yaml.gotmpl
+
+  # - name: loki-stack
+  #   namespace: observability-system
+  #   chart: grafana/loki-stack
+  #   values:
+  #     - loki:
+  #         # TODO: tune loki values
+  #         isDefault: false
+  #         image:
+  #           tag: 3.0.0
+  #         commonConfig:
+  #           replication_factor: 1
+  #         schemaConfig:
+  #           configs:
+  #             - from: 2024-04-01
+  #               store: tsdb
+  #               object_store: filesystem
+  #               schema: v13
+  #               index:
+  #                 prefix: loki_index_
+  #                 period: 24h
+  #     - test_pod:
+  #         enabled: false
+
+  # - name: tempo
+  #   namespace: observability-system
+  #   chart: grafana/tempo

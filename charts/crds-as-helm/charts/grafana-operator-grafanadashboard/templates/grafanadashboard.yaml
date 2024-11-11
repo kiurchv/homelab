@@ -1,0 +1,65 @@
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+spec:
+  {{- if .Values.instanceSelector }}
+  instanceSelector:
+    {{- toYaml .Values.instanceSelector | nindent 4 }}
+  {{- else }}
+  instanceSelector: {}
+  {{- end }}
+  {{- with .Values.allowCrossNamespaceImport }}
+  allowCrossNamespaceImport: {{ . }}
+  {{- end }}
+  {{- with .Values.configMapRef }}
+  configMapRef:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.contentCacheDuration }}
+  contentCacheDuration: {{ . }}
+  {{- end }}
+  {{- with .Values.datasources }}
+  datasources:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.envFrom }}
+  envFrom:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.envs }}
+  envs:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.folder }}
+  folder: {{ . }}
+  {{- end }}
+  {{- with .Values.grafanaCom }}
+  grafanaCom:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.gzipJson }}
+  gzipJson: {{ . }}
+  {{- end }}
+  {{- with .Values.json }}
+  json: {{ . }}
+  {{- end }}
+  {{- with .Values.jsonnet }}
+  jsonnet: {{ . }}
+  {{- end }}
+  {{- with .Values.jsonnetLib }}
+  jsonnetLib:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.plugins }}
+  plugins:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.resyncPeriod }}
+  resyncPeriod: {{ . }}
+  {{- end }}
+  {{- with .Values.url }}
+  url: {{ . }}
+  {{- end }}

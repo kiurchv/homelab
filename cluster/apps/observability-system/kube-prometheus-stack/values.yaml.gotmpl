@@ -1,0 +1,23 @@
+grafana:
+  enabled: false
+  forceDeployDatasources: true
+  forceDeployDashboards: true
+  defaultDashboardsTimezone: browser
+kubeEtcd:
+  enabled: false
+nodeExporter:
+  operatingSystems:
+    darwin:
+      enabled: false
+prometheus:
+  prometheusSpec:
+    # Select all RuleSelectors/ServiceMonitors/PodMonitors
+    ruleSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          resources:
+            requests:
+              storage: 10Gi

@@ -1,0 +1,12 @@
+nameOverride: ""
+fullnameOverride: ""
+datasource: {}
+# selects Grafana instances for import
+instanceSelector: {}
+# allow to import this resources from an operator in a different namespace
+# allowCrossNamespaceImport: false
+# plugins: []
+# how often the datasource is refreshed, defaults to 5m if not set
+# resyncPeriod: "5m"
+# environments variables from secrets or config maps
+# valuesFrom:	[]

@@ -1,0 +1,112 @@
+labels:
+  dashboards: "grafana"
+
+config:
+  # auth:
+  #   # disable_login_form: "true"
+  #   # disable_signout_menu: "true"
+  auth.anonymous:
+    enabled: "true"
+    org_role: "Admin"
+  date_formats:
+    use_browser_locale: "true"
+    default_timezone: "browser"
+  feature_toggles:
+    enable: "exploreMetrics datatrails"
+  panels:
+    disable_sanitize_html: "true"
+  security:
+    angular_support_enabled: "true"
+  users:
+    default_theme: "system"
+    default_language: "detect"
+    # Enables "Explore" section for users with role "Viewer"
+    viewers_can_edit: "true"
+
+deployment:
+  spec:
+    template:
+      spec:
+        containers:
+          - name: grafana
+            image: docker.io/grafana/grafana:11.0.0-preview
+            env:
+              - name: GF_INSTALL_PLUGINS
+                value: >-
+                  https://storage.googleapis.com/integration-artifacts/grafana-lokiexplore-app/grafana-lokiexplore-app-latest.zip;grafana-lokiexplore-app,
+                  snuids-trafficlights-panel,
+                  grafana-polystat-panel,
+                  grafana-piechart-panel
+            volumeMounts:
+              - name: provisioning-datasources
+                mountPath: /etc/grafana/provisioning/datasources
+                readOnly: true
+              - name: provisioning-plugins
+                mountPath: /etc/grafana/provisioning/plugins
+                readOnly: true
+              - name: provisioning-dashboards
+                mountPath: /etc/grafana/provisioning/dashboards
+                readOnly: true
+              - name: dashboards
+                mountPath: /var/lib/grafana/dashboards
+          - name: k8s-sidecar
+            image: "ghcr.io/kiwigrid/k8s-sidecar:1.26.1"
+            env:
+              - name: LABEL
+                value: grafana_dashboard
+              - name: LABEL_VALUE
+                value: "1"
+              - name: FOLDER
+                value: /var/lib/grafana/dashboards
+              - name: FOLDER_ANNOTATION
+                value: meta.helm.sh/release-name
+              - name: NAMESPACE
+                value: ALL
+              - name: RESOURCE
+                value: configmap
+            volumeMounts:
+              - mountPath: /var/lib/grafana/dashboards
+                name: dashboards
+        volumes:
+          - name: provisioning-datasources
+            projected:
+              sources:
+                - configMap:
+                    name: kube-prometheus-stack-grafana-datasource
+                    optional: true
+                    items:
+                      - key: datasource.yaml
+                        path: kube-prometheus-stack-datasource.yaml
+                - configMap:
+                    name: loki-stack
+                    optional: true
+          - name: provisioning-plugins
+            configMap:
+              name: grafana-provisioning
+              optional: true
+              items:
+                - key: plugins.yaml
+                  path: plugins.yaml
+          - name: provisioning-dashboards
+            configMap:
+              name: grafana-provisioning
+              optional: true
+              items:
+                - key: dashboards.yaml
+                  path: dashboards.yaml
+          - name: dashboards
+            emptyDir: {}
+
+ingress:
+  spec:
+    rules:
+      - host: grafana.local
+        http:
+          paths:
+            - backend:
+                service:
+                  name: grafana-service
+                  port:
+                    number: 3000
+              path: /
+              pathType: Prefix

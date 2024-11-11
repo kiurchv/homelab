@@ -1,0 +1,65 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "common.labels" . | nindent 4 }}
+spec:
+  {{- with .Values.jobLabel }}
+  jobLabel: {{ . }}
+  {{- end }}
+  {{- with .Values.targetLabels }}
+  targetLabels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.podTargetLabels }}
+  podTargetLabels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.endpoints }}
+  endpoints:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.selector }}
+  selector:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.namespaceSelector }}
+  namespaceSelector:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.sampleLimit }}
+  sampleLimit: {{ . }}
+  {{- end }}
+  {{- with .Values.scrapeProtocols }}
+  scrapeProtocols:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.targetLimit }}
+  targetLimit: {{ . }}
+  {{- end }}
+  {{- with .Values.labelLimit }}
+  labelLimit: {{ . }}
+  {{- end }}
+  {{- with .Values.labelNameLengthLimit }}
+  labelNameLengthLimit: {{ . }}
+  {{- end }}
+  {{- with .Values.labelValueLengthLimit }}
+  labelValueLengthLimit: {{ . }}
+  {{- end }}
+  {{- with .Values.keepDroppedTargets }}
+  keepDroppedTargets: {{ . }}
+  {{- end }}
+  {{- with .Values.keepDroppedTargets }}
+  keepDroppedTargets: {{ . }}
+  {{- end }}
+  {{- with .Values.attachMetadata }}
+  attachMetadata:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with .Values.scrapeClass }}
+  scrapeClass: {{ . }}
+  {{- end }}
+  {{- with .Values.bodySizeLimit }}
+  bodySizeLimit: {{ . }}
+  {{- end }}
