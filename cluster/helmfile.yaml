@@ -1,11 +1,11 @@
 repositories:
-- name: k8s-as-helm
-  url: https://ameijer.github.io/k8s-as-helm
-- name: k8s-at-home
-  url: https://k8s-at-home.com/charts
+  - name: k8s-as-helm
+    url: https://ameijer.github.io/k8s-as-helm
+  - name: k8s-at-home
+    url: https://k8s-at-home.com/charts
 
 helmDefaults:
   createNamespace: true
 
 helmfiles:
-- apps/*/helmfile.yaml
+  - apps/*/helmfile.yaml

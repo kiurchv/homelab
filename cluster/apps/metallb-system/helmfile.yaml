@@ -1,20 +1,38 @@
 repositories:
-- name: metallb
-  url: https://metallb.github.io/metallb
+  - name: metallb
+    url: https://metallb.github.io/metallb
 
 releases:
-- name: metallb
-  namespace: metallb-system
-  chart: metallb/metallb
-- name: cluster-pool
-  namespace: metallb-system
-  chart: ../../../charts/crds-as-helm/charts/metallb-ipaddresspool
-  values:
-  - addresses:
-    - 192.168.5.0/24
-- name: cluster-advertisement
-  namespace: metallb-system
-  chart: ../../../charts/crds-as-helm/charts/metallb-l2advertisement
-  values:
-  - ipAddressPools:
-    - cluster-pool
+  - name: metallb
+    namespace: metallb-system
+    chart: metallb/metallb
+    version: v0.13.10
+    values:
+      - prometheus:
+          serviceAccount: "kube-prometheus-stack-operator"
+          namespace: "observability-system"
+          serviceMonitor:
+            enabled: true
+          prometheusRule:
+            enabled: true
+
+  - name: cluster-pool
+    namespace: metallb-system
+    chart: ../../../charts/crds-as-helm/charts/metallb-ipaddresspool
+    needs:
+      - metallb
+    disableValidationOnInstall: true
+    values:
+      - addresses:
+          - 192.168.5.0/24
+
+  - name: cluster-advertisement
+    namespace: metallb-system
+    chart: ../../../charts/crds-as-helm/charts/metallb-l2advertisement
+    needs:
+      - metallb
+    disableValidationOnInstall: true
+    values:
+      - ipAddressPools:
+          - cluster-pool
+

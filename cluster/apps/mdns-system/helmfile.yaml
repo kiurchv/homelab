@@ -1,8 +1,8 @@
 releases:
-- name: external-mdns
-  namespace: mdns-system
-  chart: ../../../charts/external-mdns
-  values:
-  - mdns:
-      sources:
-      - ingress
+  - name: external-mdns
+    namespace: mdns-system
+    chart: ../../../charts/external-mdns
+    values:
+      - mdns:
+          sources:
+            - ingress

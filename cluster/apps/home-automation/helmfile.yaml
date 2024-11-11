@@ -1,29 +1,31 @@
 releases:
-- name: recorder-db
-  namespace: home-automation
-  chart: ../../../charts/crds-as-helm/charts/cnpg-cluster
-  values:
-  - imageName: ghcr.io/cloudnative-pg/postgresql:14.7
-    instances: 1
-    bootstrap:
-      initdb:
-        database: app
-        owner: app
-    storage:
-      storageClass: openebs-lvmpv
-      size: 5Gi
+  - name: recorder-db
+    namespace: home-automation
+    chart: ../../../charts/crds-as-helm/charts/cnpg-cluster
+    values:
+      - imageName: ghcr.io/cloudnative-pg/postgresql:14.7
+        instances: 1
+        bootstrap:
+          initdb:
+            database: app
+            owner: app
+        storage:
+          storageClass: openebs-lvmpv
+          size: 5Gi
+        monitoring:
+          enablePodMonitor: true
 
-- name: deconz
-  namespace: home-automation
-  chart: k8s-at-home/deconz
-  values:
-  - ./deconz/values.yaml.gotmpl
+  # - name: deconz
+  #   namespace: home-automation
+  #   chart: k8s-at-home/deconz
+  #   values:
+  #   - ./deconz/values.yaml.gotmpl
 
-- name: home-assistant
-  namespace: home-automation
-  chart: k8s-at-home/home-assistant
-  needs:
-  - recorder-db
-  - deconz
-  values:
-  - ./home-assistant/values.yaml.gotmpl
+  - name: home-assistant
+    namespace: home-automation
+    chart: k8s-at-home/home-assistant
+    needs:
+      - recorder-db
+      # - deconz
+    values:
+      - ./home-assistant/values.yaml.gotmpl

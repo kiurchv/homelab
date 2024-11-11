@@ -14,7 +14,7 @@ configmap:
     enabled: true
     data:
       config.ini: |
-        {{ readFile "./config.ini" | nindent 8 }}
+        {{- readFile "./config.ini" | nindent 8 }}
 initContainers:
   envsubst:
     image: zamnuts/envsubst:1.0.2

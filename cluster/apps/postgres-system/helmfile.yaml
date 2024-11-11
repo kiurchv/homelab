@@ -1,11 +1,15 @@
 repositories:
-- name: cnpg
-  url: https://cloudnative-pg.github.io/charts
+  - name: cnpg
+    url: https://cloudnative-pg.github.io/charts
 
 releases:
-- name: cloudnative-pg
-  namespace: postgres-system
-  chart: cnpg/cloudnative-pg
-  values:
-  - nodeSelector:
-      kubernetes.io/hostname: home
+  - name: cloudnative-pg
+    namespace: postgres-system
+    chart: cnpg/cloudnative-pg
+    values:
+      - nodeSelector:
+          kubernetes.io/hostname: home
+      - monitoring:
+          podMonitorEnabled: true
+          grafanaDashboard:
+            create: true
