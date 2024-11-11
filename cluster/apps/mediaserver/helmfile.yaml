@@ -55,6 +55,20 @@ releases:
     values:
       - qbittorrent/values.yaml.gotmpl
 
+  - name: qbittorrent-grafanadashboard
+    namespace: mediaserver
+    chart: ../../../charts/crds-as-helm/charts/grafana-operator-grafanadashboard
+    needs:
+      - qbittorrent
+    disableValidationOnInstall: true
+    values:
+      - instanceSelector:
+          matchLabels:
+            dashboards: "grafana"
+        allowCrossNamespaceImport: true
+      - folder: mediaserver
+      - url: "https://raw.githubusercontent.com/esanchezm/prometheus-qbittorrent-exporter/master/grafana/dashboard.json"
+
   - name: radarr
     namespace: mediaserver
     chart: k8s-at-home/radarr

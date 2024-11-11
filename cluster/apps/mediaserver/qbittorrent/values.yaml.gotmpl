@@ -26,6 +26,17 @@ ingress:
       paths:
       - path: "/"
         pathType: Prefix
+metrics:
+  enabled: true
+  prometheusRule:
+    enabled: true
+  exporter:
+    image:
+      tag: v1.5.1
+    env:
+      user: ""
+      password: ""
+      VERIFY_WEBUI_CERTIFICATE: "False"
 persistence:
   media:
     enabled: true
