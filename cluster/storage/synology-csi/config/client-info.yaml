@@ -1,0 +1,7 @@
+---
+clients:
+  - host: "{{ with nomadVar "nomad/jobs/synology-csi" }}{{ .client_host }}{{ end }}"
+    port: 5000
+    https: false
+    username: "{{ with nomadVar "nomad/jobs/synology-csi" }}{{ .client_username }}{{ end }}"
+    password: "{{ with nomadVar "nomad/jobs/synology-csi" }}{{ .client_password }}{{ end }}"
