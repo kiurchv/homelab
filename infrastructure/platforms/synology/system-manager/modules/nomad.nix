@@ -93,6 +93,7 @@ in
 
       serviceConfig = {
         Type = "simple";
+        ExecStartPre = "/usr/sbin/modprobe bridge";
         ExecStart = "${pkgs.nomad}/bin/nomad agent -config=${nomadConfig} -plugin-dir=${pkgs.nomad-driver-podman}/bin";
         ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
         KillMode = "process";
