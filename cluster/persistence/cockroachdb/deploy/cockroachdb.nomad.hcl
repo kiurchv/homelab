@@ -1,6 +1,6 @@
 job "cockroachdb" {
   namespace = "persistence"
-  # type      = "system"
+  type      = "system"
 
   group "cockroachdb" {
     network {
@@ -55,7 +55,7 @@ job "cockroachdb" {
       driver = "podman"
 
       config {
-        image = "docker.io/cockroachdb/cockroach:v25.3.2"
+        image = "docker.io/cockroachdb/cockroach:v25.3.7"
         args = [
           "start",
           "--cache=25%",
@@ -91,7 +91,7 @@ job "cockroachdb" {
       }
 
       config {
-        image = "docker.io/cockroachdb/cockroach:v25.3.2"
+        image = "docker.io/cockroachdb/cockroach:v25.3.7"
         entrypoint = ["/bin/sh", "-c"]
         args = [
           "/cockroach/cockroach init --host=${NOMAD_ALLOC_ADDR_grpc} --insecure || true"

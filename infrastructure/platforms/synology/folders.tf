@@ -5,41 +5,41 @@ resource "null_resource" "infrastructure_folders" {
   # Trigger re-creation if IP or credentials change
   triggers = {
     host     = var.ip
-    username = data.onepassword_item.admin_credentials.username
+    username = local.admin_username
   }
 
   # Create directory structure via SSH
   provisioner "remote-exec" {
     inline = [
       # Infrastructure files (managed by Terraform)
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S mkdir -p /volume1/infrastructure/startup-scripts",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S mkdir -p /volume1/infrastructure/hdd_db/bin",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/infrastructure",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/infrastructure/startup-scripts",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/infrastructure/hdd_db",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/infrastructure/hdd_db/bin",
+      "echo '${local.admin_password}' | sudo -S mkdir -p /volume1/infrastructure/startup-scripts",
+      "echo '${local.admin_password}' | sudo -S mkdir -p /volume1/infrastructure/hdd_db/bin",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/infrastructure",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/infrastructure/startup-scripts",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/infrastructure/hdd_db",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/infrastructure/hdd_db/bin",
 
       # Overlay root (mirrors root filesystem structure, bind-mounted)
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S mkdir -p /volume1/overlay-root/etc/nix",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S mkdir -p /volume1/overlay-root/etc/system-manager/modules",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S mkdir -p /volume1/overlay-root/var/lib/nomad",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S mkdir -p /volume1/overlay-root/var/lib/containers",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/overlay-root",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/overlay-root/etc",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/overlay-root/etc/nix",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/overlay-root/etc/system-manager",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/overlay-root/etc/system-manager/modules",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/overlay-root/var",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/overlay-root/var/lib",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/overlay-root/var/lib/nomad",
-      "echo '${data.onepassword_item.admin_credentials.password}' | sudo -S chmod 755 /volume1/overlay-root/var/lib/containers"
+      "echo '${local.admin_password}' | sudo -S mkdir -p /volume1/overlay-root/etc/nix",
+      "echo '${local.admin_password}' | sudo -S mkdir -p /volume1/overlay-root/etc/system-manager/modules",
+      "echo '${local.admin_password}' | sudo -S mkdir -p /volume1/overlay-root/var/lib/nomad",
+      "echo '${local.admin_password}' | sudo -S mkdir -p /volume1/overlay-root/var/lib/containers",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/overlay-root",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/overlay-root/etc",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/overlay-root/etc/nix",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/overlay-root/etc/system-manager",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/overlay-root/etc/system-manager/modules",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/overlay-root/var",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/overlay-root/var/lib",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/overlay-root/var/lib/nomad",
+      "echo '${local.admin_password}' | sudo -S chmod 755 /volume1/overlay-root/var/lib/containers"
     ]
 
     connection {
       type     = "ssh"
       host     = var.ip
-      user     = data.onepassword_item.admin_credentials.username
-      password = data.onepassword_item.admin_credentials.password
+      user     = local.admin_username
+      password = local.admin_password
     }
   }
 }

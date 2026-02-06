@@ -2,7 +2,7 @@
 
 provider "synology" {
   host            = "https://${var.ip}:5001"
-  user            = data.onepassword_item.admin_credentials.username
-  password        = data.onepassword_item.admin_credentials.password
+  user            = local.admin_username
+  password        = local.admin_password
   skip_cert_check = true
 }

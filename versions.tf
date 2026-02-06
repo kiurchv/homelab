@@ -20,11 +20,6 @@ terraform {
       version = "~> 3.2"
     }
 
-    onepassword = {
-      source  = "1Password/onepassword"
-      version = "~> 2.1"
-    }
-
     random = {
       source  = "hashicorp/random"
       version = "~> 3.6"

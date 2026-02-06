@@ -4,14 +4,10 @@
 module "maryshche" {
   source = "./platforms/synology"
 
-  hostname             = "maryshche"
-  ip                   = "192.168.10.2"
-  onepassword_vault_id = var.onepassword_vault_id
-
-  # Credentials configuration
-  admin_credentials = {
-    onepassword_title = "Maryshche"
-  }
+  hostname       = "maryshche"
+  ip             = "192.168.10.2"
+  admin_username = data.dotenv.config.entries["SYNOLOGY_USERNAME"]
+  admin_password = data.dotenv.config.entries["SYNOLOGY_PASSWORD"]
 
   storage_credentials = {
     enabled = true

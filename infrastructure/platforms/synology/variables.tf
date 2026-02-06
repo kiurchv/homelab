@@ -11,18 +11,17 @@ variable "ip" {
   type        = string
 }
 
-# 1Password configuration
-variable "onepassword_vault_id" {
-  description = "1Password vault ID for storing credentials"
+# Admin credentials
+variable "admin_username" {
+  description = "Synology admin username"
   type        = string
+  sensitive   = true
 }
 
-# Admin credentials configuration
-variable "admin_credentials" {
-  description = "Admin credentials configuration for 1Password"
-  type = object({
-    onepassword_title = string
-  })
+variable "admin_password" {
+  description = "Synology admin password"
+  type        = string
+  sensitive   = true
 }
 
 # Storage service account credentials configuration

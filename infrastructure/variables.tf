@@ -1,6 +1,2 @@
 # Infrastructure module variables
-
-variable "onepassword_vault_id" {
-  description = "1Password vault ID for storing credentials"
-  type        = string
-}
+# (credentials are read directly from .env.local via dotenv in each platform module)
