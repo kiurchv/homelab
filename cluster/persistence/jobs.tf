@@ -1,0 +1,3 @@
+module "cockroachdb" {
+  source = "./cockroachdb"
+}
