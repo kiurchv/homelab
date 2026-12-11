@@ -19,6 +19,12 @@ output "storage_credentials" {
   sensitive   = true
 }
 
+# OCI node
+output "oci_a1" {
+  description = "OCI Ampere A1 node (Nomad server + client, GitHub Actions runner)"
+  value       = module.oci_a1.node
+}
+
 # All hosts aggregated (for future use)
 output "hosts" {
   description = "All infrastructure hosts"
@@ -30,6 +36,9 @@ output "hosts" {
         scheduler = module.maryshche.scheduler
         hdd_db    = module.maryshche.hdd_db
       }
+    }
+    oci = {
+      oci_a1 = module.oci_a1.node
     }
   }
 }
