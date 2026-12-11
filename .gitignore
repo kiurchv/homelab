@@ -39,3 +39,11 @@ terraform.rc
 # Environment files with secrets
 .env.local
 .env
+
+# Saved plans may contain secrets
+tfplan
+*.tfplan
+
+# Local editor / OS / agent files
+.DS_Store
+.claude/settings.local.json
