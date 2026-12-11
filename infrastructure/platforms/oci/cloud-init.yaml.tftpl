@@ -1,0 +1,117 @@
+#cloud-config
+# First-boot setup of the OCI node: a WireGuard tunnel home, Docker, a Nomad
+# client that joins the homelab cluster through it, the `runner` user for the GitHub
+# Actions runner, and the SCTP kernel module for tests that use SCTP. Rendered by compute.tf; cloud-init
+# runs it once, on first boot.
+
+hostname: ${hostname}
+package_update: true
+package_upgrade: true
+
+packages:
+  - ca-certificates
+  - curl
+  - gpg
+  - jq
+  - git
+  - unzip
+  - build-essential
+  - pkg-config
+  - docker.io
+  - wireguard-tools
+  - docker-buildx
+  - containernetworking-plugins
+  - stress-ng
+
+users:
+  - default
+  # The GitHub Actions runner runs as this user. CI jobs call sudo
+  # (apt-get, modprobe, loading XDP programs), so it has passwordless sudo,
+  # the same as GitHub's hosted runners. That makes a CI job root on this VM:
+  # see docs/oci-node.md, "Security".
+  - name: runner
+    shell: /bin/bash
+    groups: [docker]
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+
+write_files:
+  - path: /etc/modules-load.d/sctp.conf
+    content: |
+      # Tests over SCTP
+      sctp
+  # Back To Home tunnel to the MikroTik router (see wireguard.tf).
+  - path: /etc/wireguard/wg0.conf
+    permissions: "0600"
+    content: |
+      ${indent(6, wireguard_config)}
+  # Nomad binds to the tunnel address, so it starts once the tunnel is up.
+  - path: /etc/systemd/system/nomad.service.d/wireguard.conf
+    content: |
+      [Unit]
+      After=wg-quick@wg0.service
+      Requires=wg-quick@wg0.service
+  # Staged outside /etc/nomad.d so that the nomad package does not ask
+  # about a changed conffile; runcmd installs it after the package.
+  - path: /root/nomad.hcl
+    permissions: "0640"
+    content: |
+      # Nomad client of the homelab cluster, reached through WireGuard.
+      datacenter = "oci"
+      data_dir   = "/opt/nomad/data"
+      disable_update_check = true
+
+      # Agent API and RPC on the tunnel address only.
+      bind_addr = "{{ GetInterfaceIP \"wg0\" }}"
+
+      client {
+        enabled = true
+        # Jobs land here only if they ask for this pool (cluster/ci).
+        node_pool = "oci"
+        servers   = ${jsonencode(nomad_servers)}
+        cni_path  = "/usr/lib/cni"
+
+        options {
+          "fingerprint.denylist" = "env_aws,env_azure,env_digitalocean,env_gce"
+        }
+      }
+
+      plugin "raw_exec" {
+        config {
+          enabled = true
+        }
+      }
+
+      plugin "docker" {
+        config {
+          allow_privileged = false
+        }
+      }
+
+runcmd:
+  # Oracle's Ubuntu images reject all inbound traffic but SSH in the host
+  # firewall and also reject forwarded traffic, which breaks Nomad's port
+  # mapping. The OCI security list (network.tf) is the firewall here, so
+  # drop those two REJECT rules, now and in the saved rule set.
+  - iptables -D INPUT -j REJECT --reject-with icmp-host-prohibited || true
+  - iptables -D FORWARD -j REJECT --reject-with icmp-host-prohibited || true
+  - sed -i '/-j REJECT --reject-with icmp-host-prohibited/d' /etc/iptables/rules.v4 || true
+  # SCTP lives in linux-modules-extra on some Ubuntu cloud kernels.
+  - apt-get install -y linux-modules-extra-$(uname -r) || true
+  - modprobe sctp || true
+  # The tunnel first: Nomad binds to its address.
+  - systemctl enable --now wg-quick@wg0
+  # Nomad from HashiCorp's apt repository (arm64 builds are published there),
+  # pinned: a client must not be newer than the servers.
+  - curl -fsSL https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+  - echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(. /etc/os-release && echo $VERSION_CODENAME) main" > /etc/apt/sources.list.d/hashicorp.list
+  - apt-get update
+  - DEBIAN_FRONTEND=noninteractive apt-get install -y nomad=${nomad_version}-1
+  # Nomad upgrades are deliberate: `apt-mark unhold nomad` first.
+  - apt-mark hold nomad
+  - install -m 0640 /root/nomad.hcl /etc/nomad.d/nomad.hcl
+  - rm -f /root/nomad.hcl
+  - mkdir -p /opt/nomad/data
+  - systemctl enable --now docker
+  - systemctl daemon-reload
+  - systemctl enable --now nomad

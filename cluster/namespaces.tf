@@ -19,3 +19,8 @@ module "storage" {
 module "media-server" {
   source = "./media-server"
 }
+
+# CI on the OCI node (node pool "oci"), see docs/oci-node.md
+module "ci" {
+  source = "./ci"
+}
